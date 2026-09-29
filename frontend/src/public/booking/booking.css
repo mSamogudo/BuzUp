@@ -499,3 +499,81 @@
      o proprio "Resumo da compra" ficava tapado. */
   .bzbk-checkout-resumo>.bzbk-card{margin-top:0}
 }
+
+/* ── Do desenho `Ecra Compra.dc.html` ─────────────────────────────────────
+   A barra de resumo, a legenda da planta, os cartões de pagamento com
+   logótipo, o painel de falha e os atalhos de percurso. */
+
+/* A BARRA DE RESUMO acompanha a compra a partir da escolha de lugares. Antes
+   de ela existir, quem estava no passo dos passageiros não tinha em lado
+   nenhum do ecrã que viagem estava a comprar nem quanto ia pagar — tinha de
+   voltar atrás para confirmar, e voltar atrás apagava os lugares. */
+.bzbk-resumo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
+  margin-bottom:20px;padding-bottom:16px;border-bottom:1px dashed var(--line)}
+.bzbk-resumo-rota{font:700 14px/1.3 system-ui,sans-serif;color:var(--heading)}
+.bzbk-resumo-quando{flex:1;min-width:140px;font:400 12.5px/1.4 system-ui,sans-serif;color:var(--muted-ink)}
+.bzbk-resumo-valor{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto}
+.bzbk-resumo-valor small{font:400 11.5px/1.3 system-ui,sans-serif;color:var(--muted-ink)}
+.bzbk-resumo-valor b{font:800 15px/1.2 system-ui,sans-serif;color:var(--heading)}
+
+/* A LEGENDA da planta. Três quadrados não são decoração: sem eles, um lugar
+   ocupado e um lugar livre distinguem-se só por um cinzento contra um branco,
+   e ninguém adivinha qual é qual antes de tentar carregar num. */
+.bzbk-legenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;
+  font:500 12.5px/1 system-ui,sans-serif;color:var(--muted-ink)}
+.bzbk-legenda span{display:inline-flex;align-items:center;gap:7px}
+.bzbk-legenda i{width:14px;height:14px;border-radius:5px;border:1.5px solid var(--line);flex:none}
+.bzbk-legenda i[data-e="picked"]{background:var(--navy);border-color:var(--navy)}
+.bzbk-legenda i[data-e="taken"]{background:color-mix(in srgb, var(--muted-ink) 26%, var(--card));
+  border-color:color-mix(in srgb, var(--muted-ink) 34%, var(--card))}
+
+/* Os CARTÕES DE PAGAMENTO passam a duas colunas: o logótipo identifica a
+   carteira mais depressa do que o nome, e a rede por baixo diz quem pode
+   pagar com ela sem obrigar a decorar prefixos. */
+.bzbk-methods{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.bzbk-method{align-items:flex-start;text-align:left;padding:13px 14px;gap:12px}
+.bzbk-method-marca{display:flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:10px;background:var(--card);
+  border:1px solid var(--line);flex:none;overflow:hidden}
+.bzbk-method-marca img{height:24px;width:auto;display:block;object-fit:contain}
+.bzbk-method-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bzbk-method-txt b{font:700 14px/1.2 system-ui,sans-serif;color:var(--ink)}
+.bzbk-method-txt small{font:400 12px/1.35 system-ui,sans-serif;color:var(--muted-ink)}
+
+/* O PAINEL DE FALHA. A mensagem em linha vermelha dizia "Falha ao iniciar
+   pagamento." e mais nada — quem a lia ficava sem saber a única coisa que
+   importa nesse momento, que é se lhe tiraram o dinheiro. */
+.bzbk-falha{border:1px solid color-mix(in srgb, var(--danger) 30%, var(--card));
+  background:color-mix(in srgb, var(--danger) 7%, var(--card));
+  border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.bzbk-falha h2{margin:0;font:800 18px/1.25 system-ui,sans-serif;color:var(--danger)}
+.bzbk-falha p{margin:0;font:400 13.5px/1.6 system-ui,sans-serif;color:var(--ink);max-width:56ch}
+.bzbk-falha-accoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+/* MEDIDO: o botao fantasma dava 4,36:1 sobre a chapa rosada do painel — a sua
+   cor foi escolhida contra o branco do cartao, nao contra este fundo. Com a
+   chapa propria volta ao contraste para que foi desenhado, e a olho passa a
+   ler-se como botao e nao como texto. */
+.bzbk-falha-accoes .bzbk-btn.ghost{background:var(--card);border-color:var(--line)}
+
+/* ATALHOS DE PERCURSO — os percursos que estão mesmo à venda hoje, lidos da
+   pesquisa. Poupam ao passageiro escrever duas paragens à mão. */
+.bzbk-rotas{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.bzbk-rota{display:inline-flex;align-items:center;gap:9px;min-height:38px;
+  padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer;
+  font:500 13px/1 system-ui,sans-serif;transition:border-color 120ms ease,background 120ms ease}
+.bzbk-rota:hover{border-color:var(--blue);background:color-mix(in srgb, var(--primary) 7%, var(--card))}
+.bzbk-rota b{font:700 12.5px/1 system-ui,sans-serif;color:var(--heading)}
+
+/* NO CHECKOUT A BARRA SÓ APARECE QUANDO O RESUMO LATERAL NÃO CABE. Acima de
+   980px o cartão "Resumo da compra" está ao lado do formulário e a barra seria
+   a mesma informação duas vezes; abaixo disso o resumo desce para o fim da
+   página e quem preenche os passageiros deixa de ver o que está a comprar. */
+@media (min-width:981px){
+  .bzbk-checkout .bzbk-resumo{display:none}
+}
+
+@media (max-width:560px){
+  .bzbk-resumo-valor{margin-left:0;align-items:flex-start}
+  .bzbk-methods{grid-template-columns:1fr}
+}

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Download, Moon, Sun } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CreditCard, Download, Moon, Sun } from "lucide-react";
 import { useBranding, pickLogo } from "../../lib/branding";
+import logoEmola from "../../assets/payments/emola-cor.png";
+import logoMpesa from "../../assets/payments/mpesa-cor.png";
 import { useUi } from "../../ui/UiPreferences";
 import { bt, type BookingKey } from "./booking.i18n";
 import TermsDialog from "./TermsDialog";
@@ -47,6 +49,18 @@ export interface Reserva {
   needsIdentity: boolean;
 }
 
+/** As formas de pagamento que o servidor aceita hoje.
+ *
+ *  O desenho tem mais duas — a carteira BusUp e "pagar no agente" — e ficaram
+ *  de fora: o `payment_method` do guest checkout so conhece `mobile_wallet` e
+ *  `card`, e uma carteira exige uma conta, que uma compra sem registo nao tem.
+ */
+const METODOS = [
+  { key: "mpesa" as const, nome: "M-Pesa", rede: "netMpesa" as const, logo: logoMpesa },
+  { key: "emola" as const, nome: "e-Mola", rede: "netEmola" as const, logo: logoEmola },
+  { key: "card" as const, nome: "", rede: "netCard" as const, logo: "" },
+];
+
 export default function CheckoutPage() {
   const navegar = useNavigate();
   const local = useLocation();
@@ -70,6 +84,7 @@ export default function CheckoutPage() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<CheckoutResult | null>(null);
+  const metodosRef = useRef<HTMLDivElement | null>(null);
 
   const needsIdentity = reserva?.needsIdentity ?? true;
   const trip = reserva?.trip ?? null;
@@ -430,6 +445,25 @@ export default function CheckoutPage() {
       <main className="bzbk-wrap bzbk-checkout-wrap" style={{ paddingTop: 26, paddingBottom: 40 }}>
         <form className="bzbk-checkout" onSubmit={pagar}>
           <div className="bzbk-checkout-form">
+            {/* O mesmo resumo da escolha de lugares, para a compra nao perder
+                o fio entre as duas paginas. Em ecra largo o cartao lateral ja
+                o diz, e a CSS esconde-o — ver `.bzbk-checkout .bzbk-resumo`. */}
+            {trip ? (
+              <div className="bzbk-resumo">
+                <span className="bzbk-resumo-rota">
+                  {reserva?.originName && reserva?.destinationName
+                    ? `${reserva.originName} → ${reserva.destinationName}`
+                    : (trip.route_name || trip.route_code)}
+                </span>
+                <span className="bzbk-resumo-quando">
+                  {reserva?.date ? longDate(reserva.date) : ""} · {timeOf(trip.departure)}
+                </span>
+                <span className="bzbk-resumo-valor">
+                  <small>{qty} × {money(unit + unitVolta)} MZN</small>
+                  <b>{money(total)} MZN</b>
+                </span>
+              </div>
+            ) : null}
             <div className="bzbk-card">
               <h2 className="bzbk-h2">{tr("whoTravels")}</h2>
               <p className="bzbk-lead">
@@ -532,12 +566,22 @@ export default function CheckoutPage() {
               <h2 className="bzbk-h2">Pagamento</h2>
               <p className="bzbk-lead">{tr("payLead")}</p>
 
-              <div className="bzbk-methods">
-                {(["mpesa", "emola", ...(branding.card_payments_enabled ? ["card" as const] : [])] as const).map((m) => (
-                  <button aria-pressed={method === m} className={`bzbk-method${method === m ? " is-on" : ""}`}
-                    key={m} onClick={() => setMethod(m)} type="button">
-                    <span className="dot" />
-                    {m === "mpesa" ? "M-Pesa" : m === "emola" ? "e-Mola" : tr("cardMethod")}
+              {/* O LOGOTIPO IDENTIFICA A CARTEIRA MAIS DEPRESSA DO QUE O NOME,
+                  e a rede por baixo diz quem pode pagar com ela sem obrigar
+                  ninguem a decorar que 84 e Vodacom e 86 e Movitel. */}
+              <div className="bzbk-methods" ref={metodosRef}>
+                {METODOS.filter((m) => m.key !== "card" || branding.card_payments_enabled).map((m) => (
+                  <button aria-pressed={method === m.key} className={`bzbk-method${method === m.key ? " is-on" : ""}`}
+                    key={m.key} onClick={() => setMethod(m.key)} type="button">
+                    <span className="bzbk-method-marca">
+                      {m.logo
+                        ? <img alt="" src={m.logo} />
+                        : <CreditCard aria-hidden size={20} style={{ color: "var(--muted-ink)" }} />}
+                    </span>
+                    <span className="bzbk-method-txt">
+                      <b>{m.key === "card" ? tr("cardMethod") : m.nome}</b>
+                      <small>{tr(m.rede)}</small>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -595,7 +639,26 @@ export default function CheckoutPage() {
                 </div>
               ) : null}
 
-              {error ? <div className="bzbk-notice error" style={{ marginTop: 14 }}>{error}</div> : null}
+              {/* UMA LINHA VERMELHA A DIZER "Falha ao iniciar pagamento" DEIXA
+                  DE FORA A UNICA COISA QUE IMPORTA nesse momento: se o dinheiro
+                  saiu. O painel diz que nada foi cobrado, e da os dois
+                  caminhos — repetir, ou trocar de carteira. A mensagem crua do
+                  servidor fica por baixo, para o suporte. */}
+              {error ? (
+                <div className="bzbk-falha" role="alert" style={{ marginTop: 14 }}>
+                  <h2>{tr("errTitle")}</h2>
+                  <p>{tr("errBody")}</p>
+                  <div className="bzbk-falha-accoes">
+                    <button className="bzbk-btn" disabled={busy} onClick={() => setError("")} type="submit">
+                      {tr("retry")}
+                    </button>
+                    <button className="bzbk-btn ghost" onClick={() => { setError(""); metodosRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }} type="button">
+                      {tr("changeMethod")}
+                    </button>
+                  </div>
+                  <small style={{ font: "400 12px/1.5 system-ui, sans-serif", color: "var(--muted-ink)" }}>{error}</small>
+                </div>
+              ) : null}
               {method === "card" && !busy && (
                 <div className="bzbk-notice info" style={{ marginTop: 16 }}>{tr("cardNotice")}</div>
               )}

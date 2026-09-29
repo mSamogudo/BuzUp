@@ -47,6 +47,44 @@ import {
 } from "./compra";
 import type { Reserva } from "./CheckoutPage";
 
+/** A barra que acompanha a compra a partir da escolha de lugares.
+ *
+ *  Sem ela, quem estava nos passos seguintes não tinha em lado nenhum do ecrã
+ *  que viagem estava a comprar nem quanto ia pagar — tinha de voltar atrás
+ *  para confirmar, e voltar atrás apagava os lugares já escolhidos.
+ */
+function ResumoBarra({ rota, quando, qtd, viagem, preco }: {
+  rota: string;
+  quando: string;
+  qtd: number;
+  viagem: TripOpt;
+  preco: (mzn: number) => string;
+}) {
+  const unitario = Number(viagem.fare_amount || 0);
+  return (
+    <div className="bzbk-resumo">
+      <span className="bzbk-resumo-rota">{rota}</span>
+      <span className="bzbk-resumo-quando">{quando}</span>
+      <span className="bzbk-resumo-valor">
+        <small>{qtd} × {preco(unitario)}</small>
+        <b>{preco(unitario * qtd)}</b>
+      </span>
+    </div>
+  );
+}
+
+/** Os três estados de um banco. Sem isto, um lugar ocupado e um livre
+ *  distinguem-se só por um cinzento contra um branco. */
+function Legenda({ tr }: { tr: (k: BookingKey) => string }) {
+  return (
+    <div className="bzbk-legenda">
+      <span><i data-e="free" />{tr("seatFree")}</span>
+      <span><i data-e="picked" />{tr("seatPicked")}</span>
+      <span><i data-e="taken" />{tr("seatTaken")}</span>
+    </div>
+  );
+}
+
 export default function BookingPage() {
   const navegar = useNavigate();
   const { branding } = useBranding();
@@ -468,6 +506,16 @@ export default function BookingPage() {
                   <h2 className="bzbk-h2">{tr("tripsTitle")}</h2>
                   {currencyToggle}
                 </div>
+                {/* ESGOTADO NÃO É O MESMO QUE NÃO HAVER PARTIDAS. A lista
+                    mostrava quatro horas com "Esgotado" ao lado e mais nada:
+                    quem chegava aqui ficava a clicar nelas à espera de que
+                    alguma abrisse. O aviso diz o que se passa, e o botão diz
+                    o que fazer a seguir. */}
+                {trips.length > 0 && trips.every((t) => !t.on_sale || Number(t.seats_available) <= 0) && (
+                  <div className="bzbk-notice warn" role="status" style={{ marginBottom: 14 }}>
+                    {tr("fullNotice")}
+                  </div>
+                )}
                 <p className="bzbk-lead">{date && longDate(date)} · {qty} {qty === 1 ? tr("ticket") : tr("ticketsPlural")}</p>
                 {trips.length === 0 && (
                   <div className="bzbk-notice warn">
@@ -521,12 +569,21 @@ export default function BookingPage() {
 
             {step === "seats" && trip && (
               <div>
+                <ResumoBarra
+                  preco={priceLabel}
+                  qtd={qty}
+                  quando={`${date ? longDate(date) : ""} · ${timeOf(trip.departure)}`}
+                  rota={percurso(trip)}
+                  viagem={trip}
+                />
                 <h2 className="bzbk-h2">{qty === 1 ? tr("pickSeat") : tr("pickSeats", { n: qty })}</h2>
-                <p className="bzbk-lead">
-                  {percurso(trip)} · {date && longDate(date)} · {tr("departsAt")} {timeOf(trip.departure)}
-                </p>
                 {hasSeatMap
-                  ? <SeatMap rows={rows} picked={picked} maxPick={qty} onToggle={toggleSeat} />
+                  ? (
+                    <>
+                      <SeatMap rows={rows} picked={picked} maxPick={qty} onToggle={toggleSeat} />
+                      <Legenda tr={tr} />
+                    </>
+                  )
                   : <div className="bzbk-notice info">{tr("noSeatMap")}</div>}
                 <div className="bzbk-actions">
                   <button className="bzbk-btn ghost" type="button" onClick={() => setStep("trips")}>
@@ -605,6 +662,7 @@ export default function BookingPage() {
                   {percurso(rtrip)} · {returnDate && longDate(returnDate)} · {tr("departsAt")} {timeOf(rtrip.departure)}
                 </p>
                 <SeatMap rows={rrows} picked={rpicked} maxPick={qty} onToggle={toggleReturnSeat} />
+                <Legenda tr={tr} />
                 <div className="bzbk-actions">
                   <button className="bzbk-btn ghost" type="button" onClick={() => setStep("rtrips")}>
                     <ArrowLeft size={16} /> {tr("otherReturn")}

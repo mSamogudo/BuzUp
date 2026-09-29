@@ -88,7 +88,7 @@ export function CampoData({
           </button>
         ) : null}
       </div>
-      <PopoverContent align="start" className="w-auto p-1">
+      <PopoverContent align="start" className="campo-data-pop w-auto p-1" sideOffset={8}>
         <Calendar
           className="[--cell-size:--spacing(9)]"
           disabled={desactivados.length ? desactivados : undefined}

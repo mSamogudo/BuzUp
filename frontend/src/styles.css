@@ -5534,6 +5534,180 @@ html[data-theme="dark"] .fare-matrix td input.fare-matrix-empty { background: co
 }
 
 
+/* ── O calendário do CampoData ─────────────────────────────────────────────
+ *
+ * MEDIDO, antes de mexer: cada um dos 35 dias e os dois botões de navegação
+ * desenhavam `border: 1.6px outset rgb(223,229,236)`. Não é nosso — é o botão
+ * por omissão do browser. Este projecto corre Tailwind SEM preflight, por isso
+ * os defaults estão todos vivos, e o `variant="ghost"` do shadcn, que não
+ * declara borda nenhuma, deixava passar a do browser. Trinta e sete caixas a
+ * três dimensões num calendário de um mês: era isso que fazia o painel parecer
+ * uma folha de cálculo.
+ *
+ * O resto vem daí: com tudo encaixotado, ninguém via que o dia de hoje tinha
+ * chapa (`bg-accent` fica no <td>, por trás do botão), nem que os dias do mês
+ * seguinte estavam a cinzento. E o `shadow-md` do popover resolve para
+ * transparente neste tema, por isso o painel não levantava do fundo.
+ *
+ * O ESTADO CHEIO É UM SÓ. Hoje passa a ponto por baixo do número e a escolha
+ * fica com a chapa azul — dois preenchimentos a competir é o que faz alguém
+ * pensar que já escolheu quando ainda não escolheu.
+ */
+
+.campo-data-pop {
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-strong);
+  box-shadow: var(--app-shadow-lg), 0 0 0 1px rgb(0 0 0 / 3%);
+}
+
+.campo-data-pop [data-slot="calendar"] { padding: 2px; --cell-size: 38px; }
+
+/* A raiz do reset: nenhum botão do calendário herda o desenho do browser. */
+.campo-data-pop button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+/* ── Cabeçalho ── */
+.campo-data-pop .rdp-month_caption { height: 34px; }
+.campo-data-pop .rdp-caption_label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+  text-transform: capitalize;
+}
+.campo-data-pop .rdp-button_previous,
+.campo-data-pop .rdp-button_next {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--app-text-muted);
+  transition: background 120ms ease, color 120ms ease;
+}
+.campo-data-pop .rdp-button_previous:hover:not([aria-disabled="true"]),
+.campo-data-pop .rdp-button_next:hover:not([aria-disabled="true"]) {
+  background: var(--app-surface-soft);
+  color: var(--app-text);
+}
+.campo-data-pop .rdp-button_previous[aria-disabled="true"],
+.campo-data-pop .rdp-button_next[aria-disabled="true"] { opacity: 0.32; cursor: default; }
+
+/* ── Linha dos dias da semana ── */
+.campo-data-pop .rdp-weekdays { margin-top: 6px; }
+.campo-data-pop .rdp-weekday {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+  padding-bottom: 8px;
+}
+/* O traco fica no <thead>: a fila dos dias da semana e um <tr> la dentro, e
+   a primeira semana vive no <tbody> — um `+` entre os dois nunca casa. */
+.campo-data-pop .rdp-month_grid > thead { border-bottom: 1px solid var(--app-border); display: block; }
+.campo-data-pop .rdp-weeks { display: block; padding-top: 4px; }
+
+/* ── Os dias ── */
+.campo-data-pop .rdp-week { margin-top: 2px; }
+.campo-data-pop .rdp-day_button {
+  width: 100%;
+  height: var(--cell-size);
+  min-width: 0;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--app-text);
+  transition: background 120ms ease, color 120ms ease;
+}
+.campo-data-pop .rdp-day_button:hover:not(:disabled) { background: var(--app-surface-soft); }
+
+/* Fora do mês: lá, mas claramente de passagem. */
+/* Os dias do mes seguinte SAO clicaveis. A 0,55 de opacidade davam 2,20:1, e
+   letra que se pode premir pede 4,5. Distinguem-se pelo tom e pelo peso, nao
+   por serem dificeis de ver. */
+.campo-data-pop .rdp-outside .rdp-day_button { color: var(--app-text-muted); font-weight: 400; }
+
+/* Indisponível: continua a ler-se. Um número que não se consegue ler não
+   informa ninguém de que o dia está fechado — parece só um defeito. */
+.campo-data-pop .rdp-disabled { opacity: 1; }
+.campo-data-pop .rdp-disabled .rdp-day_button {
+  color: var(--app-text-muted);
+  /* A 0,45 dava 1,87:1 e o numero desaparecia — e eu tinha escrito aqui em
+     cima que continuava a ler-se. A 0,75 da ~3:1: ve-se que o dia esta
+     fechado E ve-se que dia e. */
+  opacity: 0.75;
+  cursor: default;
+}
+.campo-data-pop .rdp-disabled .rdp-day_button:hover { background: transparent; }
+
+/* Hoje: um ponto, não uma chapa. A chapa é da escolha, e só dela. */
+.campo-data-pop .rdp-today { background: transparent; }
+.campo-data-pop .rdp-today .rdp-day_button {
+  position: relative;
+  font-weight: 700;
+  /* MEDIDO: com o numero pintado de acento dava 3,01:1 a 13,5px, e a norma
+     pede 4,5. O acento deste tema e um azul claro — serve para chapa, nao
+     para letra. O numero fica texto; o acento passa para o ponto, que nao
+     tem de ser lido. */
+  color: var(--app-text);
+}
+.campo-data-pop .rdp-today .rdp-day_button::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+
+/* A escolha.
+ *
+ * MEDIDO: com a chapa no acento (#00A1CD) e a letra em `--app-accent-ink`
+ * dava 1,62:1 — pior do que tudo o resto no painel. E o token nao estava
+ * errado; a chapa e que nao aguenta letra nenhuma: branco por cima dela da
+ * 3,01 e o navy da 4,22, e a norma pede 4,5 a 13,5px.
+ *
+ * Tentei o navy do cabecalho a seguir, e no tema escuro a chapa desaparecia:
+ * a superficie do painel JA e navy, e o dia escolhido lia-se como um quadrado
+ * um bocado mais escuro. Um so tom tem de servir os dois fundos.
+ *
+ * O que serve e o acento escurecido 40%. A conta tem de fechar DUAS vezes,
+ * porque o acento nao e o mesmo nos dois temas — #00A1CD no claro, #38B6D8 no
+ * escuro. A 28% o claro dava 4,77 e o escuro so 3,92; a 40% dao 5,9 e 4,95.
+ * Sai do token, por isso segue o acento se ele mudar.
+ */
+.campo-data-pop .rdp-day_button[data-selected-single="true"],
+.campo-data-pop .rdp-selected .rdp-day_button {
+  background: color-mix(in srgb, var(--app-accent) 60%, #001d33);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--app-accent) 30%, transparent);
+}
+.campo-data-pop .rdp-selected .rdp-day_button::after { background: #fff; }
+.campo-data-pop .rdp-selected .rdp-day_button:hover {
+  background: color-mix(in srgb, var(--app-accent) 60%, #001d33);
+}
+
+.campo-data-pop .rdp-day_button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* No telemóvel o dedo pede mais do que o ponteiro. */
+@media (max-width: 640px) {
+  .campo-data-pop [data-slot="calendar"] { --cell-size: 42px; }
+  .campo-data-pop .rdp-day_button { font-size: 14.5px; }
+}
+
+
 /* Invólucros dos campos de escolha das páginas públicas.
    O CampoSelect usa a classe que recebe como caixa de fora; o gatilho do
    Radix tem `w-fit` por omissão e é ele que precisa da largura e da altura

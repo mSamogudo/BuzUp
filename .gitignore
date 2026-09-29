@@ -66,3 +66,10 @@ output/
 # Saida das apresentacoes: slides PNG, paginas de PDF e JSON de validacao.
 # Sao gerados e pesam 77 MB; ficam no disco, fora do historico.
 .presentation-build-*/
+
+# Fotogramas da demonstracao da compra: saida do `marketing/demo_compra/captura.mjs`,
+# 19 MB que se refazem num comando. O script e o README ficam.
+marketing/demo_compra/web/
+marketing/demo_compra/mobile/
+marketing/demo_compra/contacto-*.png
+marketing/demo_compra/.reposicao/

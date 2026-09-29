@@ -1,0 +1,98 @@
+# Compra de bilhete — sequência para vídeo
+
+Trinta e dois fotogramas do sistema **a correr**, não maquetas: `/comprar` e `/checkout`
+do frontend contra o backend com os dados de arranque. Capturados com
+`captura.mjs` (Playwright + Chromium), a 2× para aguentarem escala num vídeo.
+
+| | Janela | Ficheiro |
+|---|---|---|
+| `web/` | 1440 × 900 (imagens 2880 × 1800) | portal web no computador |
+| `mobile/` | 390 × 844 (imagens 780 × 1688) | o mesmo sistema num telemóvel |
+
+`contacto-web.png` e `contacto-mobile.png` mostram as dez de cada lote numa
+imagem só, para escolher o alinhamento sem abrir ficheiro a ficheiro.
+
+## A sequência, e o que dizer em cada uma
+
+| # | Fotograma | O que se vê | Legenda sugerida |
+|---|---|---|---|
+| 01 | `pesquisa-vazia` | o formulário limpo, com os cinco passos no topo | "A compra começa com uma pergunta: para onde vai?" |
+| 02 | `origem-lista` | escreve "Baixa", a lista filtra | "Escreve a paragem. O sistema procura enquanto escreve." |
+| 03 | `destino-lista` | escreve "Aeroporto" | "E o destino." |
+| 04 | `calendario` | o calendário aberto, dias passados apagados | "A data. Só os dias com partida ficam activos." |
+| 05 | `pesquisa-preenchida` | percurso e data postos, botão aceso | "Três campos, e nada mais." |
+| 06 | `partidas` | a partida do dia, viatura, lugares livres, preço | "As partidas reais do dia, com lugares e preço." |
+| 07 | `lugares` | a planta 2+2, com o resumo da viagem por cima | "A planta do autocarro, banco a banco." |
+| 08 | `lugar-escolhido` | o lugar fica azul e o botão acende | "Escolhe onde quer ir sentado." |
+| 09 | `checkout` | quem viaja, pagamento e resumo lado a lado | "Tudo numa página: quem viaja, como paga, quanto custa." |
+| 10 | `documento` | a lista de tipos de documento | "O bilhete é nominal." |
+| 11 | `passageiro` | nome, documento e contacto de emergência | "Numa interprovincial o documento é conferido." |
+| 12 | `pagamento` | M-Pesa escolhido, número e email | "M-Pesa ou e-Mola. O PIN chega ao número indicado." |
+| 13 | `pronto-a-pagar` | termos aceites, "Pagar 12,00 MZN" aceso | "Aceita os termos, e paga." |
+| 14 | `a-confirmar` | o pedido em curso | "O PIN chega ao telemóvel." |
+| 15 | `estado-final` | "Bilhete emitido", referência e total pago | "Pago. O bilhete fica no telemóvel." |
+| 16 | `bilhete` | o PDF: nome, percurso, validade e QR | "É este o QR que se mostra ao embarcar." |
+
+## Montar o vídeo
+
+Cada fotograma 2,5 s, com meio segundo de fundido entre eles:
+
+```bash
+cd web && ffmpeg -framerate 1/2.5 -pattern_type glob -i '*.png' -vf "scale=1920:-2,format=yuv420p" -r 30 ../compra-web.mp4
+```
+
+Para o telemóvel, em vertical 1080×1920:
+
+```bash
+cd mobile && ffmpeg -framerate 1/2.5 -pattern_type glob -i '*.png' -vf "scale=1080:-2,format=yuv420p" -r 30 ../compra-mobile.mp4
+```
+
+## O ambiente de desenvolvimento, como ficou
+
+Três mudanças para estas imagens saírem com a marca certa e a compra completa.
+As duas primeiras são de ambiente; a terceira é código.
+
+| O quê | Onde | Repor |
+|---|---|---|
+| Registo de marca → BusUp, com logótipo | base de dados de desenvolvimento | `docker exec -i buzup_backend_dev python manage.py loaddata /dev/stdin < .reposicao/marca-tpmtur.json` |
+| `PAYMENT_GATEWAY_PROVIDER=MOCK` | `backend/.env` | `cp .reposicao/backend.env.antes ../../backend/.env` e recriar o contentor |
+| A arte do bilhete segue a marca | `backend/apps/guest_checkouts/ticket_pdf.py` | `git checkout -- backend/apps/guest_checkouts/ticket_pdf.py` |
+| Carreira IP1 Maputo–Inhambane, com planta de lugares | base de dados de desenvolvimento | ver `semear-carreira.py` |
+
+O `.env` e a marca são locais — não entram no histórico. A terceira é uma
+alteração a sério, e está por commitar: veja-a antes de decidir.
+
+## A carreira com lugar marcado
+
+As sete rotas dos dados de arranque são todas `urban`, e `urban` não marca
+lugar — o passo "Lugares" aparecia na barra de progresso e nunca abria, porque
+é o `service_type` da rota que manda (`Route.requires_seat_selection`).
+
+O `semear-carreira.py` cria a **IP1 Maputo – Inhambane**, interprovincial, com
+cinco paragens, uma viatura 2+2 de 53 lugares (doze filas de quatro mais a fila
+corrida de cinco ao fundo, como no desenho), tarifa fixa de 1250 MZN e duas
+partidas por dia durante duas semanas. É idempotente. Correr assim:
+
+```bash
+docker cp marketing/demo_compra/semear-carreira.py buzup_backend_dev:/app/semear.py && docker exec buzup_backend_dev python manage.py shell -c "exec(open('/app/semear.py').read())"
+```
+
+Nesta carreira o bilhete é nominal: além do nome pede tipo de documento, número
+e contacto de emergência — é isso que os fotogramas 10 e 11 mostram.
+
+## O que ainda falta
+
+**Não há escolha de lugar.** Repare que "Lugares" aparece na barra de progresso
+mas nunca se abre: todas as viagens dos dados de arranque são `urban` com
+`seat_selection` desligado. Para mostrar a planta é preciso semear uma viagem
+interurbana com lugares marcados.
+
+**A app nativa não está neste repositório.** O lote `mobile/` é este mesmo
+sistema num ecrã de telemóvel, não a aplicação Android. Os ecrãs da app do
+passageiro existem só como desenho, em `Apps BusUp.dc.html`.
+
+**O logótipo da marca vem com o endereço interno do contentor.** O Django
+constrói `http://backend:8000/media/...` porque o proxy do Vite põe
+`changeOrigin: true` e reescreve o `Host`. No browser isso não resolve e o
+logótipo entra partido — a captura reencaminha, mas quem abrir o site à mão
+vê-o partido. A correcção é no `frontend/vite.config.ts`.

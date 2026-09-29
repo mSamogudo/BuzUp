@@ -577,3 +577,46 @@
   .bzbk-resumo-valor{margin-left:0;align-items:flex-start}
   .bzbk-methods{grid-template-columns:1fr}
 }
+
+/* ── Espaçamentos que estavam por acertar ─────────────────────────────────
+
+   OS CARTÕES DO CHECKOUT NÃO TINHAM PADDING NENHUM. Medido: o cartão ocupa
+   x 150→859 e o `<h2>` começa em 151 — o título e o lead encostavam à borda.
+   A regra existia (`.bzbk-card-in{padding:24px}`), mas é um invólucro que a
+   página da compra usa e o checkout nunca usou: lá dentro os cartões levam os
+   filhos directamente. Só o bloco dos passageiros tinha padding próprio, e era
+   por isso que a coisa parecia certa num sítio e errada nos outros. */
+.bzbk-checkout .bzbk-card{padding:24px}
+.bzbk-checkout .bzbk-card>.bzbk-h2:first-child,
+.bzbk-checkout .bzbk-card>.bzbk-h3:first-child{margin-top:0}
+
+/* O CAMPO DE DATA ERA O ÚNICO FORA DO COMPASSO. Medido contra os vizinhos:
+   38px de altura contra 48, `0 12px` de padding contra `12px 13px`, raio 8
+   contra 11 e letra a 13px contra 16. Os 38px vêm do portal, onde os campos
+   são compactos de propósito; aqui a linha é outra. A TPM-TUR e a busca da
+   landing já corrigiam a altura à mão — isto fecha o resto da conta. */
+.bzbk .campo-data-botao{
+  height:auto;min-height:48px;padding:12px 13px;gap:10px;
+  border-width:1.5px;border-color:var(--line);border-radius:11px;
+  /* A ALTURA NAO FECHAVA POR 2px: o botao tem um icone de 16px ao lado do
+     texto, e sem `line-height` fixo a caixa de conteudo dava 26px contra os
+     22 do input. Com 22px a conta fica 22+24+3 = 48, igual aos vizinhos. */
+  font-size:16px;line-height:22px;background:var(--card);color:var(--ink)}
+.bzbk .campo-data-botao:hover:not(:disabled){border-color:var(--blue)}
+.bzbk .campo-data-botao:focus-visible,
+.bzbk .campo-data-botao[data-state="open"]{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent)}
+/* O botão de limpar segue o padding novo, senão ficava a flutuar dentro dele. */
+.bzbk .campo-data-limpar{right:10px}
+.bzbk .campo-data-vazio{color:var(--muted-ink)}
+
+/* E o selector de passageiros, que e o terceiro campo da mesma linha: tinha
+   letra a 14px, raio 10 e `8px 12px` de padding. Diferencas pequenas, mas
+   numa linha de tres campos lado a lado sao as que se veem. */
+.bzbk .bzbk-campo [data-slot="select-trigger"]{
+  border-radius:11px;padding:12px 13px;font-size:16px;border-color:var(--line)}
+
+@media(max-width:640px){
+  .bzbk-checkout .bzbk-card{padding:18px}
+}

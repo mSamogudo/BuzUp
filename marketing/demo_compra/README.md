@@ -33,7 +33,38 @@ imagem só, para escolher o alinhamento sem abrir ficheiro a ficheiro.
 | 15 | `estado-final` | "Bilhete emitido", referência e total pago | "Pago. O bilhete fica no telemóvel." |
 | 16 | `bilhete` | o PDF: nome, percurso, validade e QR | "É este o QR que se mostra ao embarcar." |
 
-## Montar o vídeo
+## Gravar o vídeo (com o rato, e sem cortes)
+
+O `gravar.mjs` grava a compra como **vídeo**, não como fotografias. Três coisas
+que as fotografias não davam:
+
+- **O rato.** O cursor real do Playwright não é gravado; desenha-se um e
+  move-se por interpolação, para quem vê seguir o gesto em vez de o adivinhar.
+  O clique deixa um anel.
+- **A página inteira.** Uma fotografia do viewport corta o que está abaixo da
+  dobra; aqui rola-se devagar até ao fim de cada ecrã e volta-se ao topo.
+- **O tempo.** A leitura precisa de pausas, e uma pausa é uma coisa que só um
+  vídeo tem.
+
+```bash
+cd marketing/demo_compra && node gravar.mjs desktop && node gravar.mjs mobile
+```
+
+O Playwright escreve `.webm` em `bruto-desktop/` e `bruto-mobile/`, com um
+`marcas.json` ao lado que diz a que segundo começa cada passo. Depois:
+
+```bash
+cd marketing/demo_compra && ffmpeg -i bruto-desktop/*.webm -vf "fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 17 -movflags +faststart compra-web.mp4 -y
+```
+
+```bash
+cd marketing/demo_compra && ffmpeg -i bruto-mobile/*.webm -vf "fps=30,scale=1080:-2:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 17 -movflags +faststart compra-mobile.mp4 -y
+```
+
+O `crf 17` é praticamente sem perdas para texto; `23` corta o ficheiro a um
+terço se precisar de o enviar por onde o tamanho conte.
+
+## Montar o vídeo a partir dos fotogramas (alternativa)
 
 Cada fotograma 2,5 s. **O último não tem a forma dos outros**: é o bilhete em
 PDF, 2458×3684 em retrato, contra os 2880×1800 em paisagem do resto. Com um

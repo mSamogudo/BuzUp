@@ -138,13 +138,45 @@ def _is_nominal(tp: DigitalTravelPass) -> bool:
     return bool(tp.passenger_name or tp.document_number or tp.seat_number)
 
 
+def _template_suffix() -> str:
+    """O sufixo da arte do bilhete, escolhido pela marca configurada.
+
+    O bilhete era o unico sitio que nao seguia a marca: o portal, o site de
+    compra e o ecra de login liam `BrandingSettings`, e o PDF continuava a
+    desenhar a arte da TPM-TUR por estar escrita no codigo. Quem instalasse o
+    sistema para outro operador via o logotipo errado no papel que o passageiro
+    leva na mao.
+
+    A arte `_busup` ja existia em `static/assets/ticket/` sem nada que a
+    escolhesse. Ligar as duas por nome e grosseiro — o certo e um campo de
+    ficheiro na marca, como os outros nove logotipos, para o operador carregar
+    a sua propria arte. Ate la, isto cobre os dois casos que existem.
+    """
+    try:
+        from apps.branding.models import BrandingSettings
+
+        marca = BrandingSettings.load()
+        nome = (marca.company_name or marca.platform_name or "").strip().lower()
+    except Exception:
+        return ""
+    return "_busup" if nome.replace(" ", "") in {"busup", "buzup"} else ""
+
+
 def _draw_template(c: canvas.Canvas, *, nominal: bool) -> None:
     # Variantes de fundo branco geradas a partir do JPG original (que tinha o
     # cartao sobre um pano azul-escuro). A variante "nominal" tem a zona a
     # direita do QR limpa para receber os dados do passageiro.
-    candidates = ["ticket_template_white.jpg", "ticket_template_clean.jpg", "ticket_template.jpg"]
+    suf = _template_suffix()
+    candidates: list[str] = []
+    if suf:
+        if nominal:
+            candidates.append(f"ticket_template_white_nominal{suf}.jpg")
+        candidates += [f"ticket_template_white{suf}.jpg", f"ticket_template_clean{suf}.jpg"]
+    # A arte da marca pode nao existir: a lista original fica a seguir, e o
+    # bilhete sai desenhado em vez de sair em branco.
     if nominal:
-        candidates.insert(0, "ticket_template_white_nominal.jpg")
+        candidates.append("ticket_template_white_nominal.jpg")
+    candidates += ["ticket_template_white.jpg", "ticket_template_clean.jpg", "ticket_template.jpg"]
 
     for name in candidates:
         template_path = _asset_path("ticket", name)

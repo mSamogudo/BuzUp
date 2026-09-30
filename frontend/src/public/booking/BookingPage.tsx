@@ -73,18 +73,6 @@ function ResumoBarra({ rota, quando, qtd, viagem, preco }: {
   );
 }
 
-/** Os três estados de um banco. Sem isto, um lugar ocupado e um livre
- *  distinguem-se só por um cinzento contra um branco. */
-function Legenda({ tr }: { tr: (k: BookingKey) => string }) {
-  return (
-    <div className="bzbk-legenda">
-      <span><i data-e="free" />{tr("seatFree")}</span>
-      <span><i data-e="picked" />{tr("seatPicked")}</span>
-      <span><i data-e="taken" />{tr("seatTaken")}</span>
-    </div>
-  );
-}
-
 export default function BookingPage() {
   const navegar = useNavigate();
   const { branding } = useBranding();
@@ -579,10 +567,8 @@ export default function BookingPage() {
                 <h2 className="bzbk-h2">{qty === 1 ? tr("pickSeat") : tr("pickSeats", { n: qty })}</h2>
                 {hasSeatMap
                   ? (
-                    <>
-                      <SeatMap rows={rows} picked={picked} maxPick={qty} onToggle={toggleSeat} />
-                      <Legenda tr={tr} />
-                    </>
+                    <SeatMap maxPick={qty} onToggle={toggleSeat} picked={picked} rows={rows}
+                      rotulos={{ livre: tr("seatFree"), escolhido: tr("seatPicked"), ocupado: tr("seatTaken") }} />
                   )
                   : <div className="bzbk-notice info">{tr("noSeatMap")}</div>}
                 <div className="bzbk-actions">
@@ -661,8 +647,8 @@ export default function BookingPage() {
                 <p className="bzbk-lead">
                   {percurso(rtrip)} · {returnDate && longDate(returnDate)} · {tr("departsAt")} {timeOf(rtrip.departure)}
                 </p>
-                <SeatMap rows={rrows} picked={rpicked} maxPick={qty} onToggle={toggleReturnSeat} />
-                <Legenda tr={tr} />
+                <SeatMap maxPick={qty} onToggle={toggleReturnSeat} picked={rpicked} rows={rrows}
+                  rotulos={{ livre: tr("seatFree"), escolhido: tr("seatPicked"), ocupado: tr("seatTaken") }} />
                 <div className="bzbk-actions">
                   <button className="bzbk-btn ghost" type="button" onClick={() => setStep("rtrips")}>
                     <ArrowLeft size={16} /> {tr("otherReturn")}

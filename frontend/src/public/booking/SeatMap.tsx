@@ -28,12 +28,16 @@ export interface SeatRow {
  * dentro do autocarro quando a última fila é mais curta.
  */
 export default function SeatMap({
-  rows, picked, maxPick, onToggle,
+  rows, picked, maxPick, onToggle, rotulos,
 }: {
   rows: SeatRow[];
   picked: string[];
   maxPick: number;
   onToggle: (label: string) => void;
+  /** Os tres estados, na lingua da pagina. Estavam escritos aqui em
+   *  portugues, e o site tem ingles: quem trocava para EN via a planta toda
+   *  traduzida menos a legenda. */
+  rotulos?: { livre: string; escolhido: string; ocupado: string };
 }) {
   const ladosDe = (r: SeatRow) => ({
     left: r.left ?? r.seats?.slice(0, 2) ?? [],
@@ -109,9 +113,9 @@ export default function SeatMap({
         </div>
       </div>
       <div className="bzbk-legend">
-        <span><i /> Livre</span>
-        <span><i className="picked" /> Seleccionado</span>
-        <span><i className="taken" /> Ocupado</span>
+        <span><i /> {rotulos?.livre ?? "Livre"}</span>
+        <span><i className="picked" /> {rotulos?.escolhido ?? "Seleccionado"}</span>
+        <span><i className="taken" /> {rotulos?.ocupado ?? "Ocupado"}</span>
       </div>
     </div>
   );

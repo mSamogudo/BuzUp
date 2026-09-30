@@ -35,16 +35,21 @@ imagem só, para escolher o alinhamento sem abrir ficheiro a ficheiro.
 
 ## Montar o vídeo
 
-Cada fotograma 2,5 s, com meio segundo de fundido entre eles:
+Cada fotograma 2,5 s. **O último não tem a forma dos outros**: é o bilhete em
+PDF, 2458×3684 em retrato, contra os 2880×1800 em paisagem do resto. Com um
+`scale=1920:-2` o ffmpeg reconfigura o filtro a meio e entrega esse fotograma
+esmagado — o logótipo e o texto esticam-se ao dobro da largura. Por isso o
+`force_original_aspect_ratio=decrease` e o `pad`: cada fotograma entra inteiro
+numa tela fixa, e o que sobra fica no navy da marca.
 
 ```bash
-cd web && ffmpeg -framerate 1/2.5 -pattern_type glob -i '*.png' -vf "scale=1920:-2,format=yuv420p" -r 30 ../compra-web.mp4
+cd marketing/demo_compra && ffmpeg -framerate 1/2.5 -pattern_type glob -i 'web/*.png' -vf "scale=1920:1200:force_original_aspect_ratio=decrease,pad=1920:1200:(ow-iw)/2:(oh-ih)/2:color=0x0D3B66,format=yuv420p" -r 30 compra-web.mp4 -y
 ```
 
 Para o telemóvel, em vertical 1080×1920:
 
 ```bash
-cd mobile && ffmpeg -framerate 1/2.5 -pattern_type glob -i '*.png' -vf "scale=1080:-2,format=yuv420p" -r 30 ../compra-mobile.mp4
+cd marketing/demo_compra && ffmpeg -framerate 1/2.5 -pattern_type glob -i 'mobile/*.png' -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0D3B66,format=yuv420p" -r 30 compra-mobile.mp4 -y
 ```
 
 ## O ambiente de desenvolvimento, como ficou

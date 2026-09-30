@@ -55,6 +55,16 @@ export interface Reserva {
  *  de fora: o `payment_method` do guest checkout so conhece `mobile_wallet` e
  *  `card`, e uma carteira exige uma conta, que uma compra sem registo nao tem.
  */
+/** Para onde levam o logotipo e o "Voltar ao site".
+ *
+ *  Fica aqui, e nao escrito a mao em dois sitios, porque sao a MESMA porta e
+ *  divergirem e um defeito a espera de acontecer. Continua a apontar para a
+ *  TPM-TUR, como a pagina da compra: quem compra chega do site do operador, e
+ *  e para la que tem de voltar. Quando houver mais do que um operador isto
+ *  deixa de poder ser uma constante.
+ */
+const INICIO = "/tpm-tur";
+
 const METODOS = [
   { key: "mpesa" as const, nome: "M-Pesa", rede: "netMpesa" as const, logo: logoMpesa },
   { key: "emola" as const, nome: "e-Mola", rede: "netEmola" as const, logo: logoEmola },
@@ -304,19 +314,28 @@ export default function CheckoutPage() {
           com duas larguras diferentes o titulo "Finalizar compra" ficava
           a 190px e o cartao por baixo a 72px, desalinhados a olho. */}
       <div className="bzbk-wrap bzbk-checkout-wrap"><div className="bzbk-top-in">
-        <Link to="/tpm-tur" className="bzbk-brand" aria-label={branding.company_name || "Início"}>
+        <Link to={INICIO} className="bzbk-brand" aria-label={branding.company_name || "Início"}>
           {logo ? <img alt={branding.company_name || ""} src={logo} style={{ height: 30 }} />
             : <strong style={{ fontSize: 20 }}>{branding.company_name}</strong>}
         </Link>
-        <div className="bzbk-top-tools">
-          <div className="bzbk-lang" role="group" aria-label="Idioma">
+        {/* `bzbk-top-tools` NAO EXISTE NA FOLHA DE ESTILO — nunca existiu. Sem
+            regra nenhuma o div ficava `display:block` e os dois controlos
+            empilhavam-se, 84px de largura por 78 de altura, em vez da fila que
+            a pagina da compra tem. A classe certa e `bzbk-top-controls`.
+            Faltava tambem a ligacao de volta, que existe do outro lado: quem
+            chegasse ao checkout nao tinha como sair sem o botao do browser. */}
+        <div className="bzbk-top-controls">
+          <div className="bzbk-lang" role="group" aria-label={tr("langGroup")}>
             <button aria-pressed={locale === "pt"} onClick={() => setLocale("pt")} type="button">PT</button>
             <button aria-pressed={locale === "en"} onClick={() => setLocale("en")} type="button">EN</button>
           </div>
-          <button aria-label={theme === "dark" ? "Tema claro" : "Tema escuro"} className="bzbk-theme"
-            onClick={toggleTheme} type="button">
+          <button aria-label={theme === "dark" ? tr("lightTheme") : tr("darkTheme")} className="bzbk-theme"
+            onClick={toggleTheme} title={theme === "dark" ? tr("lightTheme") : tr("darkTheme")} type="button">
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </button>
+          <Link className="bzbk-kicker" style={{ color: "var(--on-navy-soft)" }} to={INICIO}>
+            {tr("backToSite")}
+          </Link>
         </div>
       </div>
       {/* A faixa precisa de altura: os cartoes sobem 40px para dentro dela de

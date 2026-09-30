@@ -253,11 +253,22 @@
 .bzbk-notice.ok{background:color-mix(in srgb, var(--success) 12%, var(--card));color:var(--success);border:1px solid color-mix(in srgb, var(--success) 28%, var(--card))}
 
 /* Estado final */
-.bzbk-done{text-align:center;padding:12px 0}
+/* MEDIDO: o cartao ia de 150 a 1290 e a barra do TOTAL PAGO de 151 a 1289 —
+   um pixel de cada lado. O `.bzbk-card` nao tem padding proprio (e a pagina da
+   compra que o poe, no `.bzbk-card-in`, e esta nao usa esse involucro), por
+   isso quem tem de o dar e o proprio bloco.
+
+   E a LARGURA: 1140px para um tique, tres linhas e uma referencia deixava o
+   conteudo perdido no meio de um campo branco. A confirmacao e curta e fica
+   centrada numa medida que se le de uma vez. */
+.bzbk-done{text-align:center;padding:26px 24px 24px;max-width:620px;margin:0 auto}
 .bzbk-done-mark{width:76px;height:76px;border-radius:50%;background:color-mix(in srgb, var(--success) 12%, var(--card));color:var(--ok);
   display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .bzbk-done h2{font-size:22px;font-weight:800;color:var(--heading);margin:0 0 6px}
 .bzbk-done p{font-size:14px;color:var(--muted-ink);margin:0 auto 20px;max-width:440px;line-height:1.55}
+/* O cartao que embrulha a confirmacao tambem nao precisa dos 1180px da
+   coluna dupla do formulario: com o bloco centrado, encolhe com ele. */
+.bzbk-card:has(>.bzbk-done){max-width:672px;margin-left:auto;margin-right:auto}
 .bzbk-ref{display:inline-block;background:var(--bg);border:1px dashed var(--line);border-radius:10px;
   padding:10px 16px;font-size:17px;font-weight:800;letter-spacing:.06em;color:var(--heading);margin-bottom:20px}
 
@@ -619,4 +630,5 @@
 
 @media(max-width:640px){
   .bzbk-checkout .bzbk-card{padding:18px}
+  .bzbk-done{padding:20px 18px 18px}
 }

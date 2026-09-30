@@ -153,6 +153,7 @@ const PT = {
   errEmergencyName: "Indique o nome do contacto de emergência.",
   errEmergencyPhone: "Indique o telefone do contacto de emergência (9 dígitos).",
 
+  langGroup: "Idioma",
   lightTheme: "Tema claro",
   darkTheme: "Tema escuro",
 };
@@ -295,6 +296,7 @@ const EN: Record<keyof typeof PT, string> = {
   errEmergencyName: "Enter the emergency contact name.",
   errEmergencyPhone: "Enter the emergency contact phone (9 digits).",
 
+  langGroup: "Language",
   lightTheme: "Light theme",
   darkTheme: "Dark theme",
 };

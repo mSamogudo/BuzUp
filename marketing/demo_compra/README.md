@@ -64,6 +64,34 @@ cd marketing/demo_compra && ffmpeg -i bruto-mobile/*.webm -vf "fps=30,scale=1080
 O `crf 17` é praticamente sem perdas para texto; `23` corta o ficheiro a um
 terço se precisar de o enviar por onde o tamanho conte.
 
+## A narração
+
+O `narracao.mjs` gera o guião e as legendas. **As janelas não são as marcas da
+gravação** — essas caem no início de cada acção e servem para saber onde o
+vídeo está, não para medir fala. Amarrar a narração a elas dava seis falas de
+catorze a atropelar-se, incluindo uma de dez palavras numa janela de oito
+décimos. As janelas do guião são escolhidas sobre o vídeo: juntam-se as acções
+curtas, parte-se em duas a longa do formulário, e deixam-se quatro décimos de
+silêncio entre falas. Orçamento: 2,3 palavras por segundo.
+
+```bash
+cd marketing/demo_compra && node narracao.mjs
+```
+
+Sai `guiao-desktop.md` e `guiao-mobile.md` (para ler), mais os `.srt`. O vídeo
+leva 2s de cauda congelada no fim, porque a última fala não cabia nos 2,6s que
+sobravam.
+
+O **vídeo-guia** tem as falas escritas por cima, no momento em que entram —
+grava-se a vê-lo:
+
+```bash
+cd marketing/demo_compra && ffmpeg -i compra-web.mp4 -vf "tpad=stop_mode=clone:stop_duration=2,subtitles=narracao-desktop.srt:force_style='FontName=DejaVu Sans,FontSize=10,PrimaryColour=&H00FFFFFF,OutlineColour=&H00663B0D,BackColour=&HB0663B0D,BorderStyle=3,Outline=2,Shadow=0,MarginV=28,Alignment=2',format=yuv420p" -c:v libx264 -preset medium -crf 20 guia-desktop.mp4 -y
+```
+
+O `FontSize` da ASS escala pela resolução base do libass (384 de largura), não
+pela do vídeo: a 20 sai cinco vezes maior do que se espera, e tapa meio ecrã.
+
 ## Montar o vídeo a partir dos fotogramas (alternativa)
 
 Cada fotograma 2,5 s. **O último não tem a forma dos outros**: é o bilhete em

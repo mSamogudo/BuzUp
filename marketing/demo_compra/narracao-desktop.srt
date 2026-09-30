@@ -1,0 +1,51 @@
+1
+00:00:02,500 --> 00:00:07,500
+Comprar um bilhete começa por dizer para onde se vai.
+
+2
+00:00:07,900 --> 00:00:12,200
+A lista filtra enquanto se escreve.
+
+3
+00:00:12,600 --> 00:00:16,300
+A data. Só os dias com partida.
+
+4
+00:00:16,700 --> 00:00:19,000
+Três campos.
+
+5
+00:00:19,200 --> 00:00:22,300
+As partidas do dia, com preço.
+
+6
+00:00:22,700 --> 00:00:27,500
+A planta. O cinzento já está ocupado.
+
+7
+00:00:27,900 --> 00:00:30,100
+O botão acende.
+
+8
+00:00:30,500 --> 00:00:40,000
+Nesta carreira o bilhete é nominal: pede o nome e o documento de quem viaja.
+
+9
+00:00:40,500 --> 00:00:50,000
+E um contacto de emergência, que vai impresso no bilhete.
+
+10
+00:00:50,500 --> 00:00:56,300
+Paga-se por carteira móvel. O PIN chega ao número indicado.
+
+11
+00:00:56,700 --> 00:01:02,900
+Aceita os termos, e paga.
+
+12
+00:01:03,300 --> 00:01:05,500
+Confirma no telemóvel.
+
+13
+00:01:05,900 --> 00:01:10,000
+Bilhete emitido, com o QR para o embarque.

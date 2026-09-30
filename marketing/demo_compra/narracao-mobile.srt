@@ -1,0 +1,51 @@
+1
+00:00:02,500 --> 00:00:08,700
+No telemóvel é o mesmo sistema, e o mesmo caminho.
+
+2
+00:00:09,100 --> 00:00:13,200
+Origem e destino, com a lista a filtrar.
+
+3
+00:00:13,600 --> 00:00:17,000
+A data. Só os dias com partida.
+
+4
+00:00:17,400 --> 00:00:19,500
+Três campos.
+
+5
+00:00:19,700 --> 00:00:24,500
+As partidas do dia, com os lugares que restam.
+
+6
+00:00:24,900 --> 00:00:29,500
+A planta. O cinzento já está ocupado.
+
+7
+00:00:29,900 --> 00:00:32,000
+O botão acende.
+
+8
+00:00:32,400 --> 00:00:43,000
+Nesta carreira o bilhete é nominal: pede o nome e o documento de quem viaja.
+
+9
+00:00:43,500 --> 00:00:52,900
+E um contacto de emergência, que vai impresso no bilhete.
+
+10
+00:00:53,300 --> 00:00:58,600
+Paga-se por carteira móvel. O PIN chega ao número indicado.
+
+11
+00:00:59,000 --> 00:01:06,500
+Aceita os termos, e paga.
+
+12
+00:01:06,900 --> 00:01:09,600
+Confirma no telemóvel.
+
+13
+00:01:10,000 --> 00:01:14,000
+Bilhete emitido, com o QR para o embarque.

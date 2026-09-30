@@ -80,6 +80,32 @@ docker cp marketing/demo_compra/semear-carreira.py buzup_backend_dev:/app/semear
 Nesta carreira o bilhete é nominal: além do nome pede tipo de documento, número
 e contacto de emergência — é isso que os fotogramas 10 e 11 mostram.
 
+## Base semeada para verificar a compra
+
+O `semear-verificacao.py` põe a base em todos os estados que as duas páginas
+conseguem mostrar, para não se depender de sorte. É idempotente.
+
+```bash
+docker cp marketing/demo_compra/semear-verificacao.py buzup_backend_dev:/app/sv.py && docker exec buzup_backend_dev python manage.py shell -c "exec(open('/app/sv.py').read())"
+```
+
+Onde ver cada estado, em <http://localhost:3008/comprar>:
+
+| Para ver | Percurso | Data |
+|---|---|---|
+| Lotação farta, pouca e esgotada na mesma lista | Maputo — Junta → Inhambane | **amanhã** |
+| O aviso de dia todo esgotado | Maputo — Junta → Inhambane | **depois de amanhã** |
+| Planta meio ocupada (22 de 53 bancos) | idem, partida das **17:45** de amanhã | |
+| Planta vazia | idem, partida das **06:30** | |
+| Ida e volta | Maputo — Junta ⇄ Inhambane, regresso às 07:00 ou 15:00 | amanhã |
+| Bilhete nominal (documento + contacto de emergência) | qualquer IP1 ou IN1 | |
+| Checkout simples, só o nome | Baixa → Aeroporto (L5), seis partidas | amanhã |
+| Internacional | Maputo — Junta → Nelspruit (IN1) | próximos 3 dias |
+
+As reservas que enchem os lugares ficam marcadas com `buyer_name =
+"SEMENTE-VERIFICACAO"`. Para as tirar sem mexer no que for comprado à mão
+durante a verificação, o fim do script imprime o comando.
+
 ## O que ainda falta
 
 **Não há escolha de lugar.** Repare que "Lugares" aparece na barra de progresso
